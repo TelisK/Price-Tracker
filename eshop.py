@@ -22,14 +22,19 @@ def eshop_search(name:str):
 
         
         result = []
-        for i in range(2, products.count()): # We don't fetch the two first results.
+        for i in range(2, products.count()): # We don't need the two first results.
             product = products.nth(i)
-            name = product.inner_text().split('\t')
-            name = name[1]
+            name = product.inner_text()
+            
+            name_split = name.split('\t')
+            if len(name_split) <= 2:
+                continue
     
-            url = product.locator("a.faint_link2").first.get_attribute("href") # first returns 1st element.
-
+            name = name_split[1]
+    
+            url = product.locator("a.faint_link2").first.get_attribute("href") # first επιστρέφει το 1ο στοιχείο.
+    
             price = product.locator("td").nth(2).inner_text().split()
             price = float(price[0])
-
+    
             result.append({'name':name, 'price':price, 'url':url})
