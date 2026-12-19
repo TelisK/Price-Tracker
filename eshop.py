@@ -38,3 +38,34 @@ def eshop_search(name:str):
             price = float(price[0])
     
             result.append({'name':name, 'price':price, 'url':url})
+
+        for i in result:
+            print(i)
+            print('----------')
+
+
+def eshop_product(link:str):
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.goto(link)
+        page.wait_for_load_state("domcontentloaded")
+
+        availability = page.locator("#web_body").get_by_text(
+                    "Διαθεσιμότητα:", exact=False
+                )
+        if availability.count() == 0:
+            availability = page.locator("#web_body").get_by_text(
+                            "Εξαντλημένο:", exact=False
+                        )
+            print('Εξαντλημένο')
+        else:
+            
+            print(availability.all_inner_texts())
+
+            price = page.locator('.web-prices-v2').inner_text().split()
+            print(price[0])
+
+
+if __name__ == '__main__':
+    eshop_product('https://www.e-shop.gr/laptop-lenovo-thinkbook-14-g7-arp-21mv0018gm-14-wuxga-amd-ryzen-5-7535hs-16gb-512gb-win11-pro-3y-p-PER.919708')
