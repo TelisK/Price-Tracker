@@ -45,6 +45,8 @@ def eshop_search(name:str):
 
 
 def eshop_product(link:str):
+    '''Analyses the data from the product page.'''
+    
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         page = browser.new_page()
@@ -58,13 +60,18 @@ def eshop_product(link:str):
             availability = page.locator("#web_body").get_by_text(
                             "Εξαντλημένο:", exact=False
                         )
-            print('Εξαντλημένο')
+            availability = 'Εξαντλημένο'
+            price = None
         else:
             
-            print(availability.all_inner_texts())
+            availability = availability.all_inner_texts()
+            availability = availability[0]
 
             price = page.locator('.web-prices-v2').inner_text().split()
-            print(price[0])
+            price = price[0]
+
+        result = {'availability':availability, 'price':price}
+        print(result)
 
 
 if __name__ == '__main__':
