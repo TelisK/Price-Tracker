@@ -44,13 +44,13 @@ def eshop_search(name:str):
             print('----------')
 
 
-def eshop_product(link:str):
+def eshop_product(name:str, url:str):
     '''Analyses the data from the product page.'''
     
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         page = browser.new_page()
-        page.goto(link)
+        page.goto(url)
         page.wait_for_load_state("domcontentloaded")
 
         availability = page.locator("#web_body").get_by_text(
@@ -70,9 +70,9 @@ def eshop_product(link:str):
             price = page.locator('.web-prices-v2').inner_text().split()
             price = price[0]
 
-        result = {'availability':availability, 'price':price}
+        result = {'name':name, 'url':url, 'availability':availability, 'price':price}
         print(result)
 
 
 if __name__ == '__main__':
-    eshop_product('https://www.e-shop.gr/laptop-lenovo-thinkbook-14-g7-arp-21mv0018gm-14-wuxga-amd-ryzen-5-7535hs-16gb-512gb-win11-pro-3y-p-PER.919708')
+    eshop_product('aa','https://www.e-shop.gr/laptop-lenovo-thinkbook-14-g7-arp-21mv0018gm-14-wuxga-amd-ryzen-5-7535hs-16gb-512gb-win11-pro-3y-p-PER.919708')
