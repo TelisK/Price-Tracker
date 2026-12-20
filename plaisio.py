@@ -42,6 +42,30 @@ def plaisio_search(name:str):
     print(result)
         
 
+def plaisio_product(name:str, url:str):
+    '''Analyses the data from the product page.'''
+    
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.goto(url)
+        page.wait_for_load_state("domcontentloaded")
+        page.wait_for_timeout(5000)
+
+        availability = page.locator('[data-test="deliveryBlock"] [data-test="blockMessage"]').inner_text()
+
+        price = page.locator('[data-test="PriceB2C"] [data-test="price"]').inner_text()
+
+        print(availability)
+        print(price)
+
+
+
+
+    result = {'name':name, 'url':url, 'availability':availability, 'price':price}
+    print(result)
+
+
 
 if __name__ == '__main__':
-    plaisio_search('Apple MacBook Neo Blush Laptop 13" Retina')
+    plaisio_product('aa', 'https://www.plaisio.gr/product/pc-perifereiaka/laptops/lenovo-thinkpad-e14-g8-laptop-14-wuxga-ips-core-5-320-16-gb-512-gb-intel-graphics-windows-11-pro_5609933')

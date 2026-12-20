@@ -70,8 +70,15 @@ def eshop_product(name:str, url:str):
             price = page.locator('.web-prices-v2').inner_text().split()
             price = price[0]
 
+            #details
+
         result = {'name':name, 'url':url, 'availability':availability, 'price':price}
         print(result)
+
+
+
+
+
 
 
 if __name__ == '__main__':
