@@ -22,7 +22,7 @@ def eshop_search(name:str):
             price = page.locator('.web-prices-v2').inner_text().split()
             price = price[0]
 
-            result = {'store':'eshop', 'name':product_name, 'price':price, 'url':page.url}
+            result = [{'store':'eshop', 'name':product_name, 'price':price, 'url':page.url}]
 
             return result
             
