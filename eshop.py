@@ -15,30 +15,45 @@ def eshop_search(name:str):
         search_box.press("Enter")
         page.wait_for_load_state("domcontentloaded")
 
+        if not page.url.startswith('https://www.e-shop.gr/search'):
 
-        products = page.locator("#web_body tr").filter(
-    has=page.locator("a.faint_link2")
-)
-
-        
-        result = []
-        for i in range(2, products.count()): # We don't need the two first results.
-            product = products.nth(i)
-            name = product.inner_text()
+            product_name = page.locator("#web_body h1").inner_text()
             
-            name_split = name.split('\t')
-            if len(name_split) <= 2:
-                continue
-    
-            name = name_split[1]
-    
-            url = product.locator("a.faint_link2").first.get_attribute("href") # first επιστρέφει το 1ο στοιχείο.
-    
-            price = product.locator("td").nth(2).inner_text().split()
+            price = page.locator('.web-prices-v2').inner_text().split()
             price = price[0]
-    
-            result.append({'store':'eshop', 'name':name, 'price':price, 'url':url})
 
+            result = {'store':'eshop', 'name':product_name, 'price':price, 'url':page.url}
+
+            return result
+            
+        else:
+
+            products = page.locator("#web_body tr").filter(
+        has=page.locator("a.faint_link2")
+    )
+
+            
+            result = []
+            for i in range(2, products.count()): # We don't need the two first results.
+                product = products.nth(i)
+                name = product.inner_text()
+                
+                name_split = name.split('\t')
+                if len(name_split) <= 2:
+                    continue
+        
+                name = name_split[1]
+        
+                url = product.locator("a.faint_link2").first.get_attribute("href") # first επιστρέφει το 1ο στοιχείο.
+        
+                price = product.locator("td").nth(2).inner_text().split()
+                price = price[0]
+        
+                result.append({'store':'eshop', 'name':name, 'price':price, 'url':url})
+
+                if len(result) >= 3:
+                    break
+                
         return result
 
 
@@ -80,4 +95,4 @@ def eshop_product(name:str, url:str):
 
 
 if __name__ == '__main__':
-    eshop_search('iphone 18 pro')
+    eshop_search('BOSCH WUU28T02GR 9KG')

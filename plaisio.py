@@ -41,6 +41,8 @@ def plaisio_search(name:str):
                 'url':url
                 }
             )
+            if len(result) >= 3:
+                break
             
     return result
         
