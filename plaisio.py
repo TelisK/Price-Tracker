@@ -20,11 +20,11 @@ def plaisio_search(name:str):
             name = product.locator('[data-test="productName"]').inner_text()
             from_price = product.locator('[data-test="fromPrice"]').inner_text()
 
-            if from_price and from_price.strip():
-                from_price = from_price.split('€')
-                from_price = from_price[0]
-            else:
-                from_price = None
+            # if from_price and from_price.strip():
+            #     from_price = from_price.split('€')
+            #     from_price = from_price[0]
+            # else:
+            #     from_price = None
 
             price = product.locator('[data-test="price"]').inner_text().split('€')
             price = price[0]
@@ -33,13 +33,16 @@ def plaisio_search(name:str):
             url = f'www.plaisio.gr{url}'
 
             result.append(
-                {'name':name,
-                'from_price':from_price if from_price else None,
+                {
+                'store':'plaisio', 
+                'name':name,
+                # 'from_price':from_price if from_price else None,
                 'price':price,
                 'url':url
                 }
             )
-    print(result)
+            
+    return result
         
 
 def plaisio_product(name:str, url:str):

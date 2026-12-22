@@ -35,13 +35,11 @@ def eshop_search(name:str):
             url = product.locator("a.faint_link2").first.get_attribute("href") # first επιστρέφει το 1ο στοιχείο.
     
             price = product.locator("td").nth(2).inner_text().split()
-            price = float(price[0])
+            price = price[0]
     
-            result.append({'name':name, 'price':price, 'url':url})
+            result.append({'store':'eshop', 'name':name, 'price':price, 'url':url})
 
-        for i in result:
-            print(i)
-            print('----------')
+        return result
 
 
 def eshop_product(name:str, url:str):
@@ -82,4 +80,4 @@ def eshop_product(name:str, url:str):
 
 
 if __name__ == '__main__':
-    eshop_product('aa','https://www.e-shop.gr/laptop-lenovo-thinkbook-14-g7-arp-21mv0018gm-14-wuxga-amd-ryzen-5-7535hs-16gb-512gb-win11-pro-3y-p-PER.919708')
+    eshop_search('iphone 18 pro')
