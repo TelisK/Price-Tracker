@@ -4,6 +4,11 @@ from plaisio import plaisio_search
 #llm
 from langchain_core.prompts import PromptTemplate
 from langchain_ollama import ChatOllama
+from langchain_google_genai import ChatGoogleGenerativeAI
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
 
 class ProductInfo(BaseModel):
     store:str = Field(description='The name of the store')
@@ -25,38 +30,53 @@ products = [ProductInfo(**result) for result in all_results ]
 print(products)
 print('-'*40)
 print(len(products))
-
+print("Key found:", bool(os.environ.get("GOOGLE_API_KEY")))
 
 prompt = PromptTemplate(
+
     template='''
     User is searching for {query}.
     The results are: {products}.
 
-    Examine all the results.
-    If the name, model, specs are not correct you reject.
-    Don't select only one product.
-    Don't reject color options.
-    If there are different colors you can use:
-        Parent product -> colors -> store listings
+    We need the EXACT model user is searching for.
+    We need to know the stores which it is available.
 
-    Categorize products by model and storage.
+    Pack them together at the form:
+    {{
+        'model': {{
+            'store1': {{
+                'price': price,
+                'url': url
+            }},
+            'store2': {{
+                'price': price,
+                'url': url
+            }}
+        }}
+    }}
 
-    Use only the available information, no need to 
-    make up your own information.
+    You can show the rest of the results at the same form.
+    If there are more than one put them together at the same form.
+    If there is one, on its own at the same form.
 
-    Keep the original url, name, and price.
-    
+    If two products have different manufacturer model codes, NEVER group them together, even if they have similar names or specifications.
+    Never assign a product to a model group unless its original name or URL supports that exact model.
 ''',
+    
+
 input_variables=['query', 'products']
 )
 
-model = ChatOllama(
-    model='qwen2.5:1.5b',
-    temperature=0
-)
+# model = ChatOllama(
+#     model='qwen2.5:1.5b',
+#     temperature=0
+# )
+
+model = ChatGoogleGenerativeAI(temperature=0, model='gemini-helium',
+                               api_key=os.environ.get('GOOGLE_API_KEY'))
 
 chain = prompt | model
 
 response = chain.invoke({'query':query, 'products':products})
 print('-'*40)
-print(response)
+print(response.content)

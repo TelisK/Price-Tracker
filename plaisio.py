@@ -30,7 +30,7 @@ def plaisio_search(name:str):
             price = price[0]
 
             url = product.locator('[data-test="productName"] a').get_attribute("href")
-            url = f'www.plaisio.gr{url}'
+            url = f'https://www.plaisio.gr{url}'
 
             result.append(
                 {

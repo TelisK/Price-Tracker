@@ -3,3 +3,4 @@ env/
 testing.py
 notes.txt
 playwright_commands.py
+.env
