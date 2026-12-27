@@ -36,6 +36,14 @@ class Results(BaseModel):
 
 
 def llm_search(query:str):
+    '''
+    Runs each shop's function to fetch the data for the product we are
+    looking for.
+
+    The results are categorized by the llm based on the common model.
+
+    Returns all the categorized data with all the information we need.
+    '''
     eshop_results = eshop_search(query)
     print('eshop results', len(eshop_results)) # εμφάνιση στο χρήστη
     plaisio_results = plaisio_search(query)
