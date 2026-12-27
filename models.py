@@ -3,6 +3,7 @@ from sqlalchemy import (
     Column, Integer, String, Boolean, ForeignKey, DateTime, DECIMAL)
 from sqlalchemy.sql import func
 
+
 # Database
 
 class ProductModel(Base):
