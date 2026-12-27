@@ -5,16 +5,34 @@ from plaisio import plaisio_search
 from langchain_core.prompts import PromptTemplate
 from langchain_ollama import ChatOllama
 from langchain_google_genai import ChatGoogleGenerativeAI
+#parser
+from langchain_core.output_parsers import PydanticOutputParser
 import os
 from dotenv import load_dotenv
 
 load_dotenv()
+
 
 class ProductInfo(BaseModel):
     store:str = Field(description='The name of the store')
     url:str = Field(description='The url of the product')
     name:str = Field(description='The name of the product')
     price:str = Field(description='The price of the product')
+
+
+
+class ProductObject(BaseModel):
+    store:str = Field(description='The name of the store')
+    price:str = Field(description='The price of the product')
+    url:str = Field(description='The url of the product')
+
+class ModelObject(BaseModel):
+    model_name : str = Field(description='Name of the model of the product.')
+    products : list[ProductObject]
+
+class Results(BaseModel):
+    products : list[ModelObject]
+
 
 
 def llm_search(query:str):
@@ -26,6 +44,9 @@ def llm_search(query:str):
 
     products = [ProductInfo(**result) for result in all_results ]
 
+    parser = PydanticOutputParser(
+        pydantic_object=Results
+    )
 
     prompt = PromptTemplate(
 
@@ -56,10 +77,17 @@ def llm_search(query:str):
 
         If two products have different manufacturer model codes, NEVER group them together, even if they have similar names or specifications.
         Never assign a product to a model group unless its original name or URL supports that exact model.
+        
+        Return the results in the following format:
+
+        {format_instructions}
     ''',
         
 
-    input_variables=['query', 'products']
+    input_variables=['query', 'products'],
+    partial_variables={
+    'format_instructions': parser.get_format_instructions()
+    }
     )
 
     # model = ChatOllama(
@@ -72,13 +100,12 @@ def llm_search(query:str):
     model = ChatGoogleGenerativeAI(temperature=0, model='gemini-helium',
                                    api_key=os.environ.get('GOOGLE_API_KEY'))
 
-    chain = prompt | model
+    chain = prompt | model | parser
 
     response = chain.invoke({'query':query, 'products':products})
     print('-'*40)
-    print(response.content)
-    return response.content, products
-
+    print(response.products)
+    return response.products
 
 
 if __name__ == '__main__':
