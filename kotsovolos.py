@@ -39,6 +39,7 @@ def kotsovolos_search(name:str):
 
 
 def product_price(page):
+    '''Removes € symbol and returns Decimal number.'''
     raw_price = page.locator('#insider-final-price-with-vat').inner_text()
     price = raw_price.strip('€')
     price = Decimal(price)
