@@ -1,4 +1,8 @@
 from playwright.sync_api import sync_playwright
+from decimal import Decimal
+
+price: Decimal | None = None
+
 
 def kotsovolos_search(name:str):
     '''Looks for the product on www.kotsovolos.gr'''
@@ -34,28 +38,63 @@ def kotsovolos_search(name:str):
     return result
 
 
+def product_price(page):
+    raw_price = page.locator('#insider-final-price-with-vat').inner_text()
+    price = raw_price.strip('€')
+    price = Decimal(price)
+
+    return price
+    
+
 def kotsovolos_product(name:str, url:str):
-    pass
-        # page.screenshot(path=f'kotsovolos.png')
-        # print("Current URL:", page.url)
-        #     # #εμφανίζει το body μετά την αναζήτηση
-        # print(page.locator("body").inner_text())
-        # html = page.content()
+    '''Analyses the data from the product page.'''
 
-        # with open("kotsovolos.html", "w", encoding="utf-8") as file:
-        #     file.write(html)
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.goto(url)
+        page.wait_for_load_state("domcontentloaded")
+        page.wait_for_timeout(5000)
 
-        # products = page.locator('[data-test="ProductPortrait"]')
+        if page.locator('.MuiChip-label').get_by_text(
+            'Άμεσα διαθέσιμο', exact=True).count() == 1:
+
+            availability = 'Άμεσα διαθέσιμο'
+            price = product_price(page)
+
+        elif page.locator('.MuiChip-label').get_by_text(
+                'Διαθέσιμο κατόπιν παραγγελίας', exact=True).count() == 1:
+            
+            availability = 'Διαθέσιμο κατόπιν παραγγελίας'
+            price = product_price(page)
+
+        elif page.locator('.MuiChip-label').get_by_text(
+                        'Tελευταία τεμάχια', exact=True).count() == 1:
+            
+            availability = 'Τελευταία τεμάχια'
+            price = product_price(page)
+
+        else:
+
+            availability = 'Μή διαθέσιμο'
+            price = None
+             
 
 
 
+        result = {'name':name, 'url':url, 'availability':availability, 'price':price}
 
+        print(result)
+        return result
 
 
 if __name__ == '__main__':
-    print(kotsovolos_search('BOSCH WUU28T02GR 9KG'))
-
-
+    # print(kotsovolos_search('BOSCH WUU28T02GR 9KG'))
+    # kotsovolos_product('aa', 'https://www.kotsovolos.gr/mobile-phones-gps/mobile-phones/smartphones/340343-smartphone-samsung-s26-fe-128gb-blueber') # άμεσα διαθέσιμο
+    # kotsovolos_product('aa', 'https://www.kotsovolos.gr/computing/laptop-tablet-ipad/notebook-macbook-ultrabook/223178-lenovo-v15-i7-1065g7-8gb-512gb-w10-pro') # τελευταία κομμάτια
+    # kotsovolos_product('aa', 'https://www.kotsovolos.gr/mobile-phones-gps/mobile-phones/kinita-tilefona/307808-%CE%BA%CE%B9%CE%BD%CE%B7%CF%84%CE%BF-%CF%84%CE%B7%CE%BB-agm-m9f-black') # κατόπιν παραγγελίας
+    kotsovolos_product('aa', 'https://www.kotsovolos.gr/computing/laptop-tablet-ipad/notebook-macbook-ultrabook/304675-nb-lenovo-thinkpad-e14-i7-1355u-24-1tb-p') # μή διαθέσιμο
+    # kotsovolos_product('aa', 'https://www.kotsovolos.gr/computing/laptop-tablet-ipad/notebook-macbook-ultrabook/342707-nb-ac-prdhel-neo-18ai-u7-255hx-16-5070us')
 
 
 
