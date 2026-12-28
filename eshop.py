@@ -1,4 +1,8 @@
 from playwright.sync_api import sync_playwright
+from decimal import Decimal
+
+price: Decimal | None = None
+
 
 def eshop_search(name:str):
     '''Looks for the product on www.e-shop.gr'''
@@ -81,18 +85,18 @@ def eshop_product(name:str, url:str):
             availability = availability[0]
 
             price = page.locator('.web-prices-v2').inner_text().split()
-            price = price[0]
+            price = Decimal(price[0])
 
-            #details
 
         result = {'name':name, 'url':url, 'availability':availability, 'price':price}
+       
         print(result)
-
-
+        return result
 
 
 
 
 
 if __name__ == '__main__':
-    eshop_search('BOSCH WUU28T02GR 9KG')
+    # eshop_search('BOSCH WUU28T02GR 9KG')
+    eshop_product('aa', 'https://www.e-shop.gr/kinito-samsung-galaxy-s26-ultra-512gb-12gb-5g-sky-blue-p-TEL.096689')
