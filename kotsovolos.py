@@ -15,14 +15,27 @@ def kotsovolos_search(name:str):
         products = page.locator('#insider-search-result-page')
 
         items = products.locator('[data-cnstrc-item-name]')
-        # print(items.count())
-        # print(type(items))
+
+        result = []
         for item in items.all():
-            print(item.inner_text())
-            print('-'*40)
-            # name = item.locator('[data-cnstrc-item-name]')
-            # price = item.locator('[data-cnstrc-item-price]')
-            # url = item.locator
+
+            name = item.get_attribute('data-cnstrc-item-name')
+            price = item.get_attribute('data-cnstrc-item-price')
+            url = item.locator('a#insider-product-link').get_attribute("href")
+
+            result.append(
+                            {
+                            'store':'kotsovolos', 
+                            'name':name,
+                            'price':price,
+                            'url':url
+                            })
+            
+    return result
+
+
+def kotsovolos_product(name:str, url:str):
+    pass
         # page.screenshot(path=f'kotsovolos.png')
         # print("Current URL:", page.url)
         #     # #εμφανίζει το body μετά την αναζήτηση
@@ -40,7 +53,7 @@ def kotsovolos_search(name:str):
 
 
 if __name__ == '__main__':
-    kotsovolos_search('samsung galaxy s26')
+    print(kotsovolos_search('BOSCH WUU28T02GR 9KG'))
 
 
 
