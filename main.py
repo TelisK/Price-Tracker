@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Query
+from fastapi import FastAPI, Query, HTTPException
 from llm import llm_search
 from eshop import eshop_search
 from plaisio import plaisio_search
@@ -7,6 +7,7 @@ from public import public_search
 from fastapi.responses import StreamingResponse
 import json
 import uuid # creating searches identification
+from product_selection import user_choice
 
 app = FastAPI()
 
@@ -55,8 +56,27 @@ def search(product: str = Query(min_length=2, max_length=100)):
 
     return StreamingResponse(steps(), media_type="text/event-stream")
 
+if len(searches) > 100:
+    searches.pop(next(iter(searches))) # removes the oldest item from dictionary
+
 
 @app.post('/selected_product')
 def selected_product(identifier, model_name):
 
     def steps():
+        try:
+            llm_results = searches[identifier]
+        except Exception as e:
+            raise HTTPException(status_code=404, detail='Δεν βρέθηκε το id.')
+        
+        for result in llm_results:
+            if result.model_name == model_name:
+                yield f"data: {json.dumps({'message': 'Γίνεται καταχώρηση στη βάση δεδομένων'},ensure_ascii=False)}\n\n"
+                user_choice(result.products, model_name)
+                yield f"data: {json.dumps({'message': 'Ολοκληρώθηκε η καταχώρηση στη βάση δεδομένων'},ensure_ascii=False)}\n\n"
+                break
+
+        else:
+            raise HTTPException(status_code=404, detail='Δέν βρέθηκε το μοντέλο.')
+
+    return StreamingResponse(steps(), media_type="text/event-stream")
