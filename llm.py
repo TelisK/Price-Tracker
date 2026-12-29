@@ -110,7 +110,33 @@ def llm_search(query:str, results:list[dict]):
     return response.products
 
 
-if __name__ == '__main__':
-    query = 'BOSCH WUU28T02GR 9KG'
-    # query = 'SAMSUNG GALAXY S26 FE 128GB 8GB 5G'
-    llm_search(query)
+# curl -N "http://localhost:8000/search?product=iphone"
+
+# if __name__ == '__main__':
+#     query = 'BOSCH WUU28T02GR 9KG'
+#     llm_search(query)
+
+#     result
+
+#     eshop results 1
+# plaisio results 3
+# kotsovolos results 2
+# public results 3
+# ----------------------------------------
+# [ModelObject(model_name='BOSCH WUU28T02GR', products=[ProductObject(store='eshop', 
+# price='519.00', url='https://www.e-shop.gr/plyntirio-royxon-bosch-wuu28t02gr-9kg-1400-strofon-p-HAP.173547'), 
+# ProductObject(store='plaisio', price='599,00', 
+# url='https://www.plaisio.gr/product/megales-oikiakes-siskeves/plisi-stegnoma-rouxon/plintiria-rouxon/bosch-wuu28t02gr-plintirio-rouxon-9-comma-00-kg_4475852'), 
+# ProductObject(store='kotsovolos', price='599.99', url='https://www.kotsovolos.gr/household-appliances/washing-machines/washing-machines/302370-πλυντηριο-9κ-bosch-wuu28t02gr')]), 
+# ModelObject(model_name='BOSCH WUU28T08GR', products=[ProductObject(store='plaisio', price='549,00', 
+# url='https://www.plaisio.gr/product/megales-oikiakes-siskeves/plisi-stegnoma-rouxon/plintiria-rouxon/bosch-wuu28t08gr-plintirio-rouxon-8-comma-00-kg_4133056')]), 
+# ModelObject(model_name='BOSCH WGE03400GR', products=[ProductObject(store='plaisio', price='449,00', 
+# url='https://www.plaisio.gr/product/megales-oikiakes-siskeves/plisi-stegnoma-rouxon/plintiria-rouxon/bosch-wge03400gr-plintirio-rouxon-8-comma-00-kg_4582217')]), 
+# ModelObject(model_name='BOSCH WGG042L9GR', products=[ProductObject(store='kotsovolos', price='619.00', 
+# url='https://www.kotsovolos.gr/household-appliances/washing-machines/washing-machines/285104-bosch-wgg042l9gr')]), 
+# ModelObject(model_name='BOSCH WGG244ZXGR', products=[ProductObject(store='public', price='519,00€', 
+# url='https://www.public.gr/product/oikiakes-syskeyes/plysimo-stegnwma/plyntiria-rouxwn/bosch-wgg244zxgr-9-kg-1400-strofes-inox-pluntirio-rouxon/1919796')]), 
+# ModelObject(model_name='BOSCH WGG244ZPGR', products=[ProductObject(store='public', price='529,00€', 
+# url='https://www.public.gr/product/oikiakes-syskeyes/plysimo-stegnwma/plyntiria-rouxwn/bosch-wgg244zpgr-9-kg-1400-strofes-leuko-pluntirio-rouxon/1914801')]), 
+# ModelObject(model_name='BOSCH WGB24409GR', products=[ProductObject(store='public', price='899,00€', 
+# url='https://www.public.gr/product/oikiakes-syskeyes/plysimo-stegnwma/plyntiria-rouxwn/bosch-wgb24409gr-9-kg-1400-strofes-leuko-me-wi-fi-pluntirio-rouxon/1819943')])]

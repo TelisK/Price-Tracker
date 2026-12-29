@@ -5,6 +5,7 @@ from plaisio import plaisio_search
 from kotsovolos import kotsovolos_search
 from public import public_search
 from fastapi.responses import StreamingResponse
+import json
 
 app = FastAPI()
 
@@ -14,27 +15,40 @@ def search(product: str = Query(min_length=2, max_length=100)):
 
     def steps():
 
-        global all_results
+        all_results = []
 
         eshop_results = eshop_search(product)
-        yield f'eshop results', len(eshop_results)
+        all_results.extend(eshop_results)
+        yield f"data: {json.dumps({'count': f'e-shop: {len(eshop_results)}'})}\n\n"
 
         plaisio_results = plaisio_search(product)
-        yield f'plaisio results', len(plaisio_results)
+        all_results.extend(plaisio_results)
+        yield f"data: {json.dumps({'count': f'Plaisio: {len(plaisio_results)}'})}\n\n"
 
         kotsovolos_results = kotsovolos_search(product)
-        yield f'kotsovolos results', len(kotsovolos_results)
+        all_results.extend(kotsovolos_results)
+        yield f"data: {json.dumps({'count': f'Kotsovolos: {len(kotsovolos_results)}'})}\n\n"
 
         public_results = public_search(product)
-        yield f'public results', len(public_results)
+        all_results.extend(public_results)
+        yield f"data: {json.dumps({'count': f'Public: {len(public_results)}'})}\n\n"
         
-        all_results = eshop_results + plaisio_results + kotsovolos_results + public_results
-        yield 'Ξεκινάει κατηγοριοποίηση προιόντων με ΑΙ'
+
+        yield f"data: {json.dumps({'message': 'Κατηγοριοποίηση προϊόντων με AI'},ensure_ascii=False)}\n\n"
 
         results = llm_search(query=product, results=all_results)
 
-    return StreamingResponse(steps(), media_type="text/event-stream"), results
+        final_results = [result.model_dump() for result in results]
+
+        message = {
+            'type':'results',
+            'products':final_results
+        }
+        yield f"data: {json.dumps(message, ensure_ascii=False)}"
+
+    return StreamingResponse(steps(), media_type="text/event-stream")
+
 
 @app.post('/selected_product')
-def selected_product(object):
+def selected_product(model_name):
     pass
