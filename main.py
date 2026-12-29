@@ -6,13 +6,17 @@ from kotsovolos import kotsovolos_search
 from public import public_search
 from fastapi.responses import StreamingResponse
 import json
+import uuid # creating searches identification
 
 app = FastAPI()
+
+searches = {}
 
 @app.get('/search')
 def search(product: str = Query(min_length=2, max_length=100)):
     '''Search of the product'''
 
+    # using steps gives me the ability to present to the user results while it's still searching and processing data.
     def steps():
 
         all_results = []
@@ -37,10 +41,13 @@ def search(product: str = Query(min_length=2, max_length=100)):
         yield f"data: {json.dumps({'message': 'Κατηγοριοποίηση προϊόντων με AI'},ensure_ascii=False)}\n\n"
 
         results = llm_search(query=product, results=all_results)
+        search_id=uuid.uuid4()
+        searches[str(search_id)] = results
 
         final_results = [result.model_dump() for result in results]
 
         message = {
+            'identifier':search_id,
             'type':'results',
             'products':final_results
         }
@@ -50,5 +57,6 @@ def search(product: str = Query(min_length=2, max_length=100)):
 
 
 @app.post('/selected_product')
-def selected_product(model_name):
-    pass
+def selected_product(identifier, model_name):
+
+    def steps():
