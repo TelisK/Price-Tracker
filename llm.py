@@ -37,26 +37,14 @@ class Results(BaseModel):
 
 
 
-def llm_search(query:str):
+def llm_search(query:str, results:list[dict]):
     '''
-    Runs each shop's function to fetch the data for the product we are
-    looking for.
-
-    The results are categorized by the llm based on the common model.
+    The products are categorized by the llm based on the common model.
 
     Returns all the categorized data with all the information we need.
     '''
-    eshop_results = eshop_search(query)
-    print('eshop results', len(eshop_results)) # εμφάνιση στο χρήστη
-    plaisio_results = plaisio_search(query)
-    print('plaisio results', len(plaisio_results)) # εμφάνιση στο χρήστη μέχρι το αποτέλεσμα
-    kotsovolos_results = kotsovolos_search(query)
-    print('kotsovolos results', len(kotsovolos_results))
-    public_results = public_search(query)
-    print('public results', len(public_results))
-    all_results = eshop_results + plaisio_results + kotsovolos_results + public_results
 
-    products = [ProductInfo(**result) for result in all_results ]
+    products = [ProductInfo(**result) for result in results ]
 
     parser = PydanticOutputParser(
         pydantic_object=Results
