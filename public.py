@@ -36,8 +36,7 @@ def public_search(name:str):
                 'url':url
             })
 
-    print(result)
-    print(len(result))
+
     return result
 
 

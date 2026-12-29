@@ -1,6 +1,8 @@
 from pydantic import BaseModel, Field
 from eshop import eshop_search
 from plaisio import plaisio_search
+from kotsovolos import kotsovolos_search
+from public import public_search
 #llm
 from langchain_core.prompts import PromptTemplate
 from langchain_ollama import ChatOllama
@@ -20,7 +22,7 @@ class ProductInfo(BaseModel):
     price:str = Field(description='The price of the product')
 
 
-
+# Output structure
 class ProductObject(BaseModel):
     store:str = Field(description='The name of the store')
     price:str = Field(description='The price of the product')
@@ -48,7 +50,11 @@ def llm_search(query:str):
     print('eshop results', len(eshop_results)) # εμφάνιση στο χρήστη
     plaisio_results = plaisio_search(query)
     print('plaisio results', len(plaisio_results)) # εμφάνιση στο χρήστη μέχρι το αποτέλεσμα
-    all_results = eshop_results + plaisio_results
+    kotsovolos_results = kotsovolos_search(query)
+    print('kotsovolos results', len(kotsovolos_results))
+    public_results = public_search(query)
+    print('public results', len(public_results))
+    all_results = eshop_results + plaisio_results + kotsovolos_results + public_results
 
     products = [ProductInfo(**result) for result in all_results ]
 
